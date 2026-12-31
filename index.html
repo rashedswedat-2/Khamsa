@@ -1,5 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>خمسة: رفيقك للصلاة والعادات</title>
 <meta name="claude:search" content="خمسة (Khamsa) is a free Arabic-first prayer and habit tracker with prayer times, adhkar counters, a Quran khatma tracker, make-up prayers, a zakat estimate, a family space with chores, colorful themes, a settings tab, and English as an option.">
@@ -112,13 +113,12 @@ audio{margin:8px 0}
 .av{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-style:normal;font-weight:600;font-size:.85rem;vertical-align:middle}
 .led{display:inline-block;width:10px;height:10px;border-radius:50%}
 </style>
-<main><header id="hd"></header><div id="v"></div><audio id="au" controls playsinline preload="none" style="display:none;width:100%;position:sticky;bottom:80px"></audio><div id="al" role="alert" style="display:none"></div></main>
+<main><p id="off" role="status" hidden style="text-align:center">غير متصل بالإنترنت · Offline</p><header id="hd"></header><div id="v"></div><audio id="au" controls playsinline preload="none" style="display:none;width:100%;position:sticky;bottom:80px"></audio><div id="al" role="alert" style="display:none"></div></main>
 <nav id="nav"></nav>
 <script>
 const WEB=location.protocol.startsWith("http"),PAGE=location.href.split("#")[0],ICON=document.querySelector('link[rel=icon]')?.href;
-if(WEB){const l=document.createElement("link");l.rel="manifest";l.href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify({name:"خمسة Khamsa",short_name:"خمسة",start_url:PAGE,display:"standalone",background_color:"#f4f6f5",theme_color:"#f4f6f5",icons:[{src:ICON,sizes:"180x180",type:"image/png"}]}));document.head.append(l);
-window.caches?.open("khamsa-v4").then(c=>c.add(PAGE)).catch(()=>{});
-navigator.serviceWorker?.register("sw.js").catch(()=>{})}
+if(WEB)navigator.serviceWorker?.register("sw.js").catch(()=>{});
+const net_=()=>document.getElementById("off").hidden=navigator.onLine;addEventListener("online",net_);addEventListener("offline",net_);net_();
 const C={Amman:[31.95,35.93,"Asia/Amman",18,18,"عمّان"],Irbid:[32.56,35.85,"Asia/Amman",18,18,"إربد"],Zarqa:[32.07,36.09,"Asia/Amman",18,18,"الزرقاء"],Aqaba:[29.53,35.01,"Asia/Amman",18,18,"العقبة"],Jerusalem:[31.78,35.23,"Asia/Jerusalem",18,17,"القدس"],Makkah:[21.42,39.83,"Asia/Riyadh",18.5,0,"مكة"],Cairo:[30.04,31.24,"Africa/Cairo",19.5,17.5,"القاهرة"],Dubai:[25.2,55.27,"Asia/Dubai",18.2,18.2,"دبي"]};
 const L={en:["Prayers","Dhikr","Habits","Fajr","Dhuhr","Asr","Maghrib","Isha","Jumu’ah","Next","Qibla, clockwise from north","After prayer: SubhanAllah 33, Alhamdulillah 33, Allahu Akbar 34","Daily goal","New habit","Add","Day streak","Prayers in the last 7 days","Remove","More","Auto","Light","Dark",["Olive","Pomegranate","Mosaic","Petra","Dusk"]],
 ar:["الصلاة","الذكر","العادات","الفجر","الظهر","العصر","المغرب","العشاء","الجمعة","التالية","القبلة، مع عقارب الساعة من الشمال","بعد الصلاة: سبحان الله ٣٣، الحمد لله ٣٣، الله أكبر ٣٤","هدف اليوم","عادة جديدة","إضافة","أيام متتالية","صلوات آخر ٧ أيام","حذف","المزيد","تلقائي","فاتح","داكن",["زيتون","رمان","فسيفساء","البترا","الغسق"]]};
@@ -568,3 +568,41 @@ if(st.exists)load_(JSON.parse(st.data().json));
 ref=r;render();
 }catch(e){}})();
 </script>
+<style>
+:root[data-theme=dark],:root[data-theme=dark] body[data-look]{--bg:#0f1533;--card:#1c2447;--raise:#283158;--ink:#f7f1e3;--soft:#aab1d0;--line:#ffffff1f;--accent:#f2c46d;--mix:55%;--mixc:#fff;--on:#1d1606;--shadow:0 10px 30px #0006;color-scheme:dark}
+:root[data-theme=dark] body{background:radial-gradient(120% 50% at 50% 0,#1d2a5e,#0f1533 70%) fixed #0f1533}
+.x{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;margin:12px 0}
+.x h3{margin:0 0 10px}.x .r{display:flex;align-items:center;gap:6px;margin:8px 0}.x .r span:first-child{flex:1}
+.x b.big_{font-size:2.6rem;color:#f2c46d}.g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.q{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);font-size:.8rem}
+.q.on{background:#2f9e68;color:#fff}.q.gold{background:#f2c46d;color:#1d1606}
+.x button{min-height:44px}
+</style>
+<script>
+(()=>{let X={};try{X=JSON.parse(localStorage.khamsa_x||"{}")}catch(e){}
+const keep=()=>{try{localStorage.khamsa_x=JSON.stringify(X)}catch(e){}};
+const cnt=k=>[0,1,2,3,4].filter(j=>day(k).p[j]).length;
+const streak=()=>{let n=0,a=cnt(key())==5?0:1;while(a<3660&&cnt(key(a))==5){n++;a++}return n};
+const old=render;
+render=function(){old();
+const v=document.getElementById("v");v.querySelectorAll(".x").forEach(e=>e.remove());
+const ar=S.lang=="ar",T=(e,a)=>ar?a:e,k=key(),n=streak();
+const card=(html,top)=>{const s=document.createElement("section");s.className="x";s.innerHTML=html;top?v.prepend(s):v.append(s);return s};
+const box=(on,g)=>`<i class="q${on?g?" gold":" on":""}">${on?"✓":""}</i>`;
+if(tab==0){
+ X.best=Math.max(X.best||0,n);keep();
+ card(`<div class="r"><span>🔥 ${T("Streak (days with all 5 prayers)","سلسلة الأيام (الصلوات الخمس)")}<br><small>${T("Best","الأفضل")}: ${X.best}</small></span><b class="big_">${n}</b></div><div class="r">${[0,1,2,3,4].map(j=>box(day(k).p[j])).join("")}<span></span><small>${cnt(k)}/5</small></div>`,true);
+ const list=(id,title,items)=>{if(X[id]?.d!=k)X[id]={d:k,c:{}};
+  const s=card(`<h3>${title}</h3>`+items.map((t,i)=>`<div class="r"><span>${t[0]}</span><button data-i="${i}" aria-pressed="${!!X[id].c[i]}">${X[id].c[i]?"✓":T("Done","تم")}</button></div>`).join(""));
+  s.onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();const i=b.dataset.i,go=items[i][1];X[id].c[i]=go!=null?true:!X[id].c[i];keep();go!=null?document.querySelectorAll("#nav button")[go].click():render()}};
+ list("day",T("For your day","ليومك"),[[T("Du’a and dhikr","الدعاء والذكر"),2],[T("Read Quran","قراءة القرآن"),1],[T("A good deed","عمل صالح")]]);
+ if(new Date(k+"T12:00Z").getUTCDay()==5)list("jum",T("Friday sunnahs","سنن الجمعة"),[[T("Ghusl","الاغتسال")],[T("Siwak","السواك")],[T("Clean clothes and perfume","لبس النظيف والتطيب")],[T("Go early","التبكير")],[T("Surah al-Kahf","سورة الكهف")],[T("Salawat on the Prophet ﷺ","الصلاة على النبي ﷺ")],[T("Du’a","الدعاء")]]);
+}
+if(tab==3){const [y,m,d]=k.split("-").map(Number),first=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7;
+ card(`<h3>${T("This month","هذا الشهر")} · ${m}/${y}</h3><div class="g">${"<i></i>".repeat(first)}${Array.from({length:d},(_,i)=>{const c=cnt(`${k.slice(0,8)}${String(i+1).padStart(2,"0")}`);return `<i class="q${c==5?" gold":c?" on":""}">${i+1}</i>`}).join("")}</div><p><small>${T("Gold: all 5. Green: some.","ذهبي: الخمس كلها. أخضر: بعضها.")}</small></p>`)}
+if(tab==4&&S.fam&&fam.length)card(`<h3>${T("Family prayers today","صلاة العائلة اليوم")}</h3>`+fam.map(f=>`<div class="r"><span>${esc(String(f.name||""))}</span>${[0,1,2,3,4].map(j=>box(f.date==k&&f.p?.[j])).join("")}</div>`).join(""),true);
+};
+if(!X.night){X.night=1;keep();S.mode="dark";save()}
+render()})();
+</script>
+
