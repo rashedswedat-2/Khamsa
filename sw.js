@@ -1,5 +1,5 @@
 // Change the number after shell- on every release
-const SHELL="khamsa-shell-6",DATA="khamsa-v4"; // DATA holds downloaded content: keep it
+const SHELL="khamsa-shell-7",DATA="khamsa-v4"; // DATA holds downloaded content: keep it
 const FILES=["./","offline.html","manifest.webmanifest","icon-192.png"];
 const EXT=["fonts.googleapis.com","fonts.gstatic.com","cdn.jsdelivr.net"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
