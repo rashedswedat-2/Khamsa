@@ -644,5 +644,23 @@ if(!S.fam){
  v.prepend(s)};
 render()})();
 </script>
-
-
+<style>
+/* Menus and buttons: floating pill bar, chunky gold actions, soft glass */
+:root{--g1:#ffdf8e;--g2:#efb84a;--gink:#3a2604;--gedge:#a9691c;--glass:color-mix(in srgb,var(--card) 82%,transparent)}
+nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px;gap:2px;border-radius:999px;background:var(--glass);border:1.5px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+nav button{border-radius:999px;border:1.5px solid transparent;font-size:.68rem}
+nav button.on{background:var(--raise);border-color:color-mix(in srgb,var(--g2) 55%,transparent);color:color-mix(in srgb,var(--g2) 70%,var(--ink))}
+button:not(nav button,.sw,.tick,.q,.swatch,.m,.seg button){border-radius:18px}
+.seg{border:1.5px solid var(--line);border-radius:22px;background:var(--glass)}
+.seg button{border-radius:17px;border:1.5px solid transparent}
+.seg button.on{background:color-mix(in srgb,var(--g2) 18%,var(--card));border-color:var(--g2);color:color-mix(in srgb,var(--g2) 65%,var(--ink))}
+:is([data-f="make"],[data-f="join"],[data-f="share"],[data-f="dua"],[data-b="out"],[data-a="add"],[data-a="cadd"]),
+.chips button.on,.cats button.on:not(.swatch),.two button:first-child{background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gink);border:0;box-shadow:0 4px 0 var(--gedge)}
+:is([data-f],[data-b],[data-a="add"],[data-a="cadd"],.chips button,.two button):active{transform:translateY(3px);box-shadow:0 1px 0 var(--gedge)}
+[data-f="leave"],[data-f="poke"]{background:var(--glass);border:1.5px solid var(--line)}
+.two button{border-radius:26px}
+.two button:last-child{background:var(--glass);box-shadow:0 4px 0 #0003}
+.tick{border-radius:14px;border-width:2px}
+.tick.on{background:linear-gradient(180deg,#5cc97a,#2f9455);border-color:#6ee08f;color:#fff}
+button:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+</style>
