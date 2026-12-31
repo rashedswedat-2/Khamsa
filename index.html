@@ -610,4 +610,39 @@ if(tab==4&&S.fam&&fam.length)card(`<h3>${T("Family prayers today","صلاة ال
 if(!X.night){X.night=1;keep();S.mode="dark";save()}
 render()})();
 </script>
+<style>
+.row[hidden]{display:none!important}.ring small{display:block;line-height:1.25}.ring{line-height:1.25;position:relative;width:100%;max-width:340px;aspect-ratio:1;margin:8px auto 30px}
+.ring:before{content:"";position:absolute;inset:14%;border:2px dashed #f2c46d66;border-radius:50%}
+.ring>*{position:absolute;transform:translate(-50%,-50%);text-align:center}
+.ring .m{background:none;border:0;padding:0;color:inherit;font:inherit;width:86px}
+.ring .d{display:grid;place-items:center;width:58px;height:58px;margin:auto;border-radius:50%;padding:5px}
+.ring .d b{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--card);font-size:1.2rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;grid-column:1/-1;margin:12px 0}
+.two button{min-height:84px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 1rem inherit;font-family:inherit}
+.two button:first-child{background:#f2c46d;color:#1d1606}.two span{display:block;font-size:1.6rem}
+</style>
+<script>
+(()=>{let pick="";const prev=render;
+render=function(){prev();if(tab!=4)return;
+const v=document.getElementById("v"),ar=S.lang=="ar",T=(e,a)=>ar?a:e,k=key();
+v.querySelectorAll(".two,.ringbox").forEach(e=>e.remove());
+if(!S.fam){
+ const make=v.querySelector('[data-f="make"]')?.closest(".row"),join=v.querySelector('[data-f="join"]')?.closest(".row");if(!make||!join)return;
+ make.hidden=pick!="make";join.hidden=pick!="join";
+ const two=document.createElement("div");two.className="two";
+ two.innerHTML=`<button data-p="make" aria-expanded="${pick=="make"}"><span>🏠</span>${T("Create a family","إنشاء عائلة")}</button><button data-p="join" aria-expanded="${pick=="join"}"><span>🔑</span>${T("Join with code","انضمام برمز")}</button>`;
+ two.onclick=e=>{const b=e.target.closest("button");if(b){e.stopPropagation();pick=b.dataset.p;render()}};
+ make.closest(".list").before(two);return}
+ if(!fam.length)return;
+ const n=fam.length+1,done=f=>f.date==k?[0,1,2,3,4].filter(j=>f.p?.[j]).length:0,sum=fam.reduce((a,f)=>a+done(f),0);
+ const at=i=>{const a=i/n*2*Math.PI-Math.PI/2;return `left:${50+37*Math.cos(a)}%;top:${50+37*Math.sin(a)}%`};
+ const s=document.createElement("section");s.className="x ringbox";
+ s.innerHTML=`<div class="ring">${fam.map((f,i)=>`<button class="m" style="${at(i)}" data-id="${esc(f.id)}" data-n="${esc(f.name||"")}"><span class="d" style="background:conic-gradient(#3fbf7f ${done(f)*72}deg,#ffffff22 0)"><b>${esc(Array.from(f.name||"?")[0])}</b></span><small>${esc(f.name||"")}<br>${done(f)}/5</small></button>`).join("")}<button class="m" style="${at(n-1)}" data-inv="1"><span class="d" style="background:#f2c46d;color:#1d1606;font-size:1.8rem">+</span><small>${T("Invite","ادعُ")}</small></button><div style="left:50%;top:50%"><b class="big_">${sum}</b><br><small>${T("of","من")} ${fam.length*5}<br>${T("prayers today","صلاة اليوم")}</small></div></div><p style="text-align:center"><small>${sum==fam.length*5?T("Everyone prayed all five 🤍","الجميع أتمّ الخمس 🤍"):T("Tap a member to remind them","اضغط على فرد لتذكيره")}</small></p>`;
+ s.onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();
+  if(b.dataset.inv){v.querySelector('[data-f="share"]')?.click();return}
+  const q=[...v.querySelectorAll('[data-f="poke"]')].find(x=>x.dataset.id==b.dataset.id);if(q){q.click();toast(T("Reminder sent to ","أُرسل تذكير إلى ")+b.dataset.n)}};
+ v.prepend(s)};
+render()})();
+</script>
+
 
