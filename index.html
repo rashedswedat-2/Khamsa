@@ -681,6 +681,28 @@ if("rm"in b.dataset){pic="";show()}else if("c"in b.dataset){av=AV[b.dataset.c];s
 else if("ok"in b.dataset){S.name=nm.value.trim();S.av=av;try{pic?localStorage.khamsa_pic=pic:localStorage.removeItem("khamsa_pic")}catch(x){toast(T("Couldn’t save the photo","تعذّر حفظ الصورة"))}d.remove();save();render()}};
 document.body.append(d)});render()})();
 </script>
+<script>
+(()=>{try{if(localStorage.khamsa_intro)return}catch(e){}
+const ar=S.lang=="ar",T=(e,a)=>ar?a:e;
+const P=[["🌙",T("Welcome to Khamsa","أهلًا بك في خمسة"),T("Your five prayers, one day at a time.","صلواتك الخمس، يومًا بيوم.")],
+["📖",T("Prayer, Quran and habits","الصلاة والقرآن والعادات"),T("Track your day and watch your streak grow.","تابع يومك وشاهد سلسلتك تكبر.")],
+["🤍",T("Better together","معًا أفضل"),T("Join your family and encourage each other.","انضم لعائلتك وشجّعوا بعضكم.")]];
+let i=0;const d=document.createElement("div");d.id="intro";d.dir=ar?"rtl":"ltr";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+const done=()=>{try{localStorage.khamsa_intro=1}catch(e){}d.remove()};
+const show=()=>{d.innerHTML=`<button data-skip>${T("Skip","تخطّي")}</button><div class="slide"><span>${P[i][0]}</span><h2>${P[i][1]}</h2><p>${P[i][2]}</p></div><div class="pips">${P.map((_,j)=>`<i class="${j==i?"on":""}"></i>`).join("")}</div><button data-next>${i<P.length-1?T("Next","التالي"):T("Start","ابدأ")}</button>`};
+d.onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();if("skip"in b.dataset||i==P.length-1)return done();i++;show()};
+show();document.body.append(d)})();
+</script>
+<style>
+#intro{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;gap:20px;padding:calc(16px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto;text-align:center;color:#f7f1e3;background:radial-gradient(120% 60% at 50% 0,#1d2a5e,#0f1533 70%)}
+#intro [data-skip]{align-self:flex-end;background:transparent;border:0;color:#aab1d0}
+#intro .slide{margin:auto 0;animation:in .6s ease-out}
+#intro .slide span{font-size:5rem;display:block}
+#intro .pips{display:flex;gap:8px}#intro .pips i{width:8px;height:8px;border-radius:99px;background:#ffffff40;transition:width .3s}#intro .pips i.on{width:24px;background:#f2c46d}
+#intro [data-next]{width:100%;max-width:24rem;flex:none;border:0;background:#f2c46d;color:#1d1606}
+@keyframes in{from{opacity:0;transform:translateY(24px)}}
+@media (prefers-reduced-motion:reduce){#intro .slide{animation:none}}
+</style>
 <style>
 header{display:grid;grid-template-columns:1fr auto;align-items:start;direction:ltr;padding-right:0}
 header h1,header small{grid-column:1;text-align:left}
