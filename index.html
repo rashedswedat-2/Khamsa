@@ -174,7 +174,7 @@ let db=null,me=null,fam=[],unsub=null,note="",last="";
 function fstreak(){const f=k=>[0,1,2,3,4].every(j=>day(k).p[j]);let n=0,a=f(key())?0:1;while(a<3660&&f(key(a))){n++;a++}return n}
 function push(){
 if(!db||!me||!S.fam)return;
-const d=day(key()),doc={s:fstreak(),fam:S.fam,name:str(S.name,30),av:S.av,fn:str(S.fn,30),date:key(),p:d.p,n:d.n,dua:S.hideDu?"":str(S.dua,120),poke:Object.fromEntries(Object.entries(obj(S.poke)).filter(([,v])=>v==key()).slice(0,30)),ch:S.hideCh?[]:list(S.chores.filter(n=>d.c?.[n]),20,40)},j=JSON.stringify(doc);
+const d=day(key()),doc={s:fstreak(),fam:S.fam,name:str(S.name,30),av:S.av,pic:myPic(),fn:str(S.fn,30),date:key(),p:d.p,n:d.n,dua:S.hideDu?"":str(S.dua,120),poke:Object.fromEntries(Object.entries(obj(S.poke)).filter(([,v])=>v==key()).slice(0,30)),ch:S.hideCh?[]:list(S.chores.filter(n=>d.c?.[n]),20,40)},j=JSON.stringify(doc);
 if(j==last)return;last=j;
 q=q.then(()=>db.doc("members/"+me).set(doc)).then(()=>{note="";synced=Date.now();if(tab==4)render()}).catch(()=>{note="save";last="";if(tab==4)render()});
 }
@@ -196,7 +196,7 @@ const total=fam.reduce((a,m)=>a+(m.date==today?+m.n||0:0),0);
 const st={on:['<i class="led" style="background:#22a06b"></i>',x("Connected","متصل")],connecting:['<i class="led" style="background:#d99a00"></i>',x("Connecting…","جارٍ الاتصال…")],off:['<i class="led" style="background:#d64545"></i>',x("Offline. Changes send when you reconnect.","غير متصل. تُرسل التغييرات عند عودة الاتصال.")]}[net];
 const hide=(k,l)=>`<div class="row"><span>${l}</span><button data-a="sw" data-k="${k}" class="sw${S[k]?" on":""}" role="switch" aria-checked="${S[k]}" aria-label="${l}"></button></div>`;
 cc+=`<details class="list"><summary>${x("Privacy","الخصوصية")}</summary>${hide("hideCh",x("Hide my chores from family","إخفاء أعمالي عن العائلة"))}${hide("hideDu",x("Hide my du’a from family","إخفاء دعائي عن العائلة"))}</details>`;
-return warn+`<p role="status"><small>${st[0]} ${st[1]}${synced?` · ${x("last sent","آخر إرسال")} <bdi>${new Date(synced).toLocaleTimeString(ar?"ar-JO":"en-GB",{hour:"2-digit",minute:"2-digit"})}</bdi>`:""}</small></p><section class="hero"><h2>${txt(S.fn||fam.find(m=>m.fn)?.fn)}</h2><p>${x("Code","الرمز")}: <bdi>${txt(S.fam)}</bdi></p><div class="chips"><button data-f="share">${x("Share code","شارك الرمز")}</button></div><div class="big">${total}</div><p>${x("Family dhikr today","ذكر العائلة اليوم")}</p></section>${pokes.length?`<div class="list"><p>${ic("bell")} ${x("A prayer reminder from","تذكير بالصلاة من")} <bdi>${txt(pokes.join(", "))}</bdi></p></div>`:""}<div class="list">${fam.map(m=>{const pr=m.date==today?m.p||{}:{};return `<div class="row"><span>${face(m.av,String(m.name||""))} ${txt(m.name)}<span class="dots">${[0,1,2,3,4].map(j=>`<i class="${pr[j]?"on":""}"></i>`).join("")}</span>${m.date==today&&Array.isArray(m.ch)&&m.ch.length?`<small>✓ ${txt(m.ch.join(x(", ","، ")))}</small>`:""}${m.dua?`<small>${txt(m.dua)}</small>`:""}</span>${m.id!=me?`<button data-f="poke" data-id="${txt(m.id)}">${S.poke?.[m.id]==today?"✓":x("Remind","ذكّر")}</button>`:""}</div>`}).join("")}</div><div class="list"><div class="row"><input id="du" maxlength="120" placeholder="${x("Share a du’a","شارك دعاءً")}" value="${txt(S.dua)}"><button data-f="dua">${x("Post","نشر")}</button></div></div>${cc}<button data-f="leave">${x("Leave family","مغادرة العائلة")}</button>`;
+return warn+`<p role="status"><small>${st[0]} ${st[1]}${synced?` · ${x("last sent","آخر إرسال")} <bdi>${new Date(synced).toLocaleTimeString(ar?"ar-JO":"en-GB",{hour:"2-digit",minute:"2-digit"})}</bdi>`:""}</small></p><section class="hero"><h2>${txt(S.fn||fam.find(m=>m.fn)?.fn)}</h2><p>${x("Code","الرمز")}: <bdi>${txt(S.fam)}</bdi></p><div class="chips"><button data-f="share">${x("Share code","شارك الرمز")}</button></div><div class="big">${total}</div><p>${x("Family dhikr today","ذكر العائلة اليوم")}</p></section>${pokes.length?`<div class="list"><p>${ic("bell")} ${x("A prayer reminder from","تذكير بالصلاة من")} <bdi>${txt(pokes.join(", "))}</bdi></p></div>`:""}<div class="list">${fam.map(m=>{const pr=m.date==today?m.p||{}:{};return `<div class="row"><span>${pface(m.av,String(m.name||""),m.pic)} ${txt(m.name)}<span class="dots">${[0,1,2,3,4].map(j=>`<i class="${pr[j]?"on":""}"></i>`).join("")}</span>${m.date==today&&Array.isArray(m.ch)&&m.ch.length?`<small>✓ ${txt(m.ch.join(x(", ","، ")))}</small>`:""}${m.dua?`<small>${txt(m.dua)}</small>`:""}</span>${m.id!=me?`<button data-f="poke" data-id="${txt(m.id)}">${S.poke?.[m.id]==today?"✓":x("Remind","ذكّر")}</button>`:""}</div>`}).join("")}</div><div class="list"><div class="row"><input id="du" maxlength="120" placeholder="${x("Share a du’a","شارك دعاءً")}" value="${txt(S.dua)}"><button data-f="dua">${x("Post","نشر")}</button></div></div>${cc}<button data-f="leave">${x("Leave family","مغادرة العائلة")}</button>`;
 }
 function leave(){const code=S.fam;unsub?.();unsub=null;S.fam="";fam=[];last="";q=q.then(()=>db.doc("members/"+me).delete(code)).catch(()=>{note="save";render()})}
 async function famAct(a,b){
@@ -332,8 +332,9 @@ root.dir=ar?"rtl":"ltr";root.lang=S.lang;
 if(m)root.dataset.theme=m;else delete root.dataset.theme;
 document.body.dataset.look=S.look;
 const city=c=>ar?C[c][5]:c;
-$("hd").innerHTML=`<h1>${ar?"خمسة":"Khamsa"}</h1><small>${new Intl.DateTimeFormat((ar?"ar-JO":"en-GB")+"-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric",timeZone:C[S.city][2]}).format()}<br>${city(S.city)}</small><button id="gear" data-a="tab" data-i="5" aria-label="${ar?"الإعدادات":"Settings"}">⚙️</button>`;
+$("hd").innerHTML=`<h1>${ar?"خمسة":"Khamsa"}</h1><small>${new Intl.DateTimeFormat((ar?"ar-JO":"en-GB")+"-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric",timeZone:C[S.city][2]}).format()}<br>${city(S.city)}</small><div class="top"><span class="fl">🔥 ${fstreak()}</span><button id="me" data-me aria-label="${ar?"ملفي":"Profile"}">${pface(S.av,S.name,myPic())}</button><button id="gear" data-a="tab" data-i="5" aria-label="${ar?"الإعدادات":"Settings"}">⚙️</button></div>`;
 const goTab=p=>{const b=document.createElement("button");b.dataset.a="tab";b.dataset.i=[0,6,1,2,4,3][p];document.body.append(b);b.click();b.remove()};
+const PIC=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{1,4000}$/,myPic=()=>{try{const p=localStorage.khamsa_pic||"";return PIC.test(p)?p:""}catch(e){return""}},pface=(v,n,p)=>PIC.test(p||"")?`<img class="av" src="${p}" alt="">`:face(v,n);
 const icons=["M20 14A8 8 0 1110 4a7 7 0 0010 10z","M12 4h0M18 7h0M20 13h0M16 19h0M8 19h0M4 13h0M6 7h0","M5 20v-6M12 20V5M19 20v-9","M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"];
 icons.push("M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-4 3-6 6-6s6 2 6 6M17 11a2 2 0 100-5M18 14c2 1 3 3 3 6","M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2","M12 6c-2-2-5-2-9-1v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1zM12 6v14","M5 4h14v16H5zM8 12l3 3 5-6");
 $("nav").innerHTML=[2,0,4].map(i=>[i,[t[0],t[1],t[2],t[18],ar?"العائلة":"Family",ar?"الإعدادات":"Settings",ar?"القرآن":"Qur’an",ar?"صلاتي":"Tracker"][i]]).map(([i,n])=>`<button data-a="tab" style="--c:${["#10b981","#8b5cf6","#f59e0b","#0ea5e9","#ec4899","#64748b","#047857","#16a34a"][i]}" data-i="${i}" class="${i==tab||i==0&&(tab==1||tab==6)?"on":""}"><svg viewBox="0 0 24 24"><path d="${icons[i]}"/></svg>${n}</button>`).join("");
@@ -366,6 +367,7 @@ if(tab==6)h=quran(ar);
 if(tab==0)h=`<div class="quick">${[[6,ar?"القرآن":"Qur’an"],[1,t[1]]].map(([i,n])=>`<button data-a="tab" data-i="${i}">${n}</button>`).join("")}</div>`+h;
 
 if(tab==2)h+=journey(ar,d);
+if(tab==0)h+=`<div class="list"><p>${ar?"صلواتك في آخر ٧ أيام":"Your prayers, last 7 days"}</p><div class="mg">${[6,5,4,3,2,1,0].map((a,i)=>{const n=[0,1,2,3,4].filter(j=>day(key(a)).p[j]).length,w=new Intl.DateTimeFormat(ar?"ar-JO":"en-GB",{weekday:"short",timeZone:"UTC"}).format(new Date(key(a)+"T12:00Z"));return `<div><b>${n}</b><span><i style="height:${n*20}%;animation-delay:${i*90}ms"></i></span><small>${w}</small></div>`}).join("")}</div></div>`;
 if(tab==0)h+=`<div class="list"><p><a href="https://www.google.com/maps/search/mosque" target="_blank" rel="noopener">${ic("mosque")} ${ar?"المساجد القريبة":"Mosques near me"}</a></p></div>`;
 if(tab==5)h+=`<div class="list"><p>${ar?"نسخة احتياطية لعاداتك وسجلك":"Back up your habits and history"}</p><div class="row"><button data-b="out">${ar?"تنزيل نسخة":"Download backup"}</button></div><label>${ar?"استعادة من ملف":"Restore from a file"}<input id="imp" type="file" accept=".json" style="width:100%"></label></div><details class="list"><summary>${ar?"الخصوصية":"Privacy"}</summary>${(ar?["عاداتك وسجلك وموقعك محفوظة في هذا المتصفح (localStorage).","النسخ الاحتياطي ملف JSON تنزّله أنت ولا يُرفع تلقائيًا.","بيانات العائلة تُشفّر برمز العائلة وتمر عبر خادم HiveMQ العام. من يعرف الرمز يقرأها.","لا إعلانات ولا أدوات تتبع. يتصل الموقع بـ alquran.cloud و mp3quran.net و Google Fonts و jsDelivr، وترى هذه الخدمات عنوان IP الخاص بك."]:["Your habits, history and location are stored in this browser (localStorage).","A backup is a JSON file you download yourself. Nothing uploads it.","Family data is encrypted with the family code and passes through the public HiveMQ relay. Anyone with the code can read it.","No ads and no trackers. The site contacts alquran.cloud, mp3quran.net, Google Fonts and jsDelivr, which can see your IP address."]).map(t=>`<p>${t}</p>`).join("")}</details>`;
 $("au").style.display=$("au").getAttribute("src")&&(tab==6||!$("au").paused)?"block":"none";
@@ -530,7 +532,7 @@ $("au").addEventListener("error",()=>{if($("au").getAttribute("src"))toast(S.lan
 const BROKER="wss://broker.hivemq.com:8884/mqtt",enc=new TextEncoder(),subs={},rooms={};
 let mq=null,myFam="";
 const lib=()=>window.mqtt?Promise.resolve():libP||=new Promise((ok,no)=>{const t=document.createElement("script");t.src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js";t.onload=ok;t.onerror=()=>{t.remove();libP=null;no()};document.head.append(t)});
-const member=d=>{d=obj(d);return{s:num(d.s,0,9999),name:str(d.name,30),av:str(d.av,8),fn:str(d.fn,30),date:str(d.date,10),p:obj(d.p),n:num(d.n,0,1e6),dua:str(d.dua,120),poke:obj(d.poke),ch:list(d.ch,20,40)}};
+const member=d=>{d=obj(d);return{s:num(d.s,0,9999),name:str(d.name,30),av:str(d.av,8),pic:PIC.test(d.pic)?d.pic:"",fn:str(d.fn,30),date:str(d.date,10),p:obj(d.p),n:num(d.n,0,1e6),dua:str(d.dua,120),poke:obj(d.poke),ch:list(d.ch,20,40)}};
 function room(code){return rooms[code]||=(async()=>{
 const hex=b=>[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("");
 const topic="khamsa/v1/"+hex(await crypto.subtle.digest("SHA-256",enc.encode("room:"+code))).slice(0,32)+"/";
@@ -544,7 +546,7 @@ mq.on("connect",async()=>{for(const c in rooms){const r=await rooms[c];r.all={}}
 mq.on("error",()=>{});
 const state=v=>{if(net!=v){net=v;if(tab==4)render()}};
 mq.on("connect",()=>state("on"));mq.on("reconnect",()=>state("connecting"));mq.on("close",()=>state("off"));mq.on("offline",()=>state("off"));
-mq.on("message",async(t,m)=>{if(m.length>8192)return;for(const code in rooms){try{const r=await rooms[code];if(!t.startsWith(r.topic))continue;const id=t.slice(r.topic.length);if(!/^[\w-]{1,40}$/.test(id))return;
+mq.on("message",async(t,m)=>{if(m.length>16384)return;for(const code in rooms){try{const r=await rooms[code];if(!t.startsWith(r.topic))continue;const id=t.slice(r.topic.length);if(!/^[\w-]{1,40}$/.test(id))return;
 if(!m.length)delete r.all[id];else{if(!r.all[id]&&Object.keys(r.all).length>=50)return;const u=Uint8Array.from(atob(m.toString()),c=>c.charCodeAt(0));if(u.length<29)return;r.all[id]=member(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:u.subarray(0,12)},r.k,u.subarray(12)))))}
 subs[code]?.()}catch(e){}}})}
 async function unlisten(code){const p=rooms[code];if(!p)return;delete rooms[code];delete subs[code];try{mq?.unsubscribe((await p).topic+"+")}catch(e){}}
@@ -634,18 +636,73 @@ if(!S.fam){
  const two=document.createElement("div");two.className="two";
  two.innerHTML=`<button data-p="make" aria-expanded="${pick=="make"}"><span>🏠</span>${T("Create a family","إنشاء عائلة")}</button><button data-p="join" aria-expanded="${pick=="join"}"><span>🔑</span>${T("Join with code","انضمام برمز")}</button>`;
  two.onclick=e=>{const b=e.target.closest("button");if(b){e.stopPropagation();pick=b.dataset.p;render()}};
- make.closest(".list").before(two);return}
+ const demo=document.createElement("section");demo.className="x ringbox demo";
+ demo.innerHTML=`<h3>${T("This can be your family","هذه قد تكون عائلتك")}</h3><div>${[T("Mum","أمي"),T("Dad","أبي"),S.name||T("You","أنت"),T("Sister","أختي"),T("Brother","أخي")].map((n,i)=>`<span>${face(AV[i%AV.length],n)}<small>${esc(n)}</small></span>`).join("")}</div>`;
+ v.prepend(demo);v.append(two,make.closest(".list"));return}
  if(!fam.length)return;
  const n=fam.length+1,done=f=>f.date==k?[0,1,2,3,4].filter(j=>f.p?.[j]).length:0,sum=fam.reduce((a,f)=>a+done(f),0);
  const at=i=>{const a=i/n*2*Math.PI-Math.PI/2;return `left:${50+37*Math.cos(a)}%;top:${50+37*Math.sin(a)}%`};
  const s=document.createElement("section");s.className="x ringbox";
- s.innerHTML=`<div class="ring">${fam.map((f,i)=>`<button class="m" style="${at(i)}" data-id="${esc(f.id)}" data-n="${esc(f.name||"")}"><span class="d" style="background:conic-gradient(#3fbf7f ${done(f)*72}deg,#ffffff22 0)"><b>${esc(Array.from(f.name||"?")[0])}</b></span><small>${esc(f.name||"")}<br>${done(f)}/5</small></button>`).join("")}<button class="m" style="${at(n-1)}" data-inv="1"><span class="d" style="background:#f2c46d;color:#1d1606;font-size:1.8rem">+</span><small>${T("Invite","ادعُ")}</small></button><div style="left:50%;top:50%"><b class="big_">${sum}</b><br><small>${T("of","من")} ${fam.length*5}<br>${T("prayers today","صلاة اليوم")}</small></div></div><p style="text-align:center"><small>${sum==fam.length*5?T("Everyone prayed all five 🤍","الجميع أتمّ الخمس 🤍"):T("Tap a member to remind them","اضغط على فرد لتذكيره")}</small></p>`;
+ s.innerHTML=`<div class="ring">${fam.map((f,i)=>`<button class="m" style="${at(i)}" data-id="${esc(f.id)}" data-n="${esc(f.name||"")}"><span class="d" style="background:conic-gradient(#3fbf7f ${done(f)*72}deg,#ffffff22 0)"><b>${f.pic?pface(f.av,f.name,f.pic):esc(Array.from(f.name||"?")[0])}</b></span><small>${esc(f.name||"")}<br>${done(f)}/5</small></button>`).join("")}<button class="m" style="${at(n-1)}" data-inv="1"><span class="d" style="background:#f2c46d;color:#1d1606;font-size:1.8rem">+</span><small>${T("Invite","ادعُ")}</small></button><div style="left:50%;top:50%"><b class="big_">${sum}</b><br><small>${T("of","من")} ${fam.length*5}<br>${T("prayers today","صلاة اليوم")}</small></div></div><p style="text-align:center"><small>${sum==fam.length*5?T("Everyone prayed all five 🤍","الجميع أتمّ الخمس 🤍"):T("Tap a member to remind them","اضغط على فرد لتذكيره")}</small></p>`;
  s.onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();
   if(b.dataset.inv){v.querySelector('[data-f="share"]')?.click();return}
   const q=[...v.querySelectorAll('[data-f="poke"]')].find(x=>x.dataset.id==b.dataset.id);if(q){q.click();toast(T("Reminder sent to ","أُرسل تذكير إلى ")+b.dataset.n)}};
- v.prepend(s)};
+ v.prepend(s);
+ const people=v.querySelector('[data-f="poke"]')?.closest(".list")||[...v.querySelectorAll(".list")].find(e=>e.querySelector(".dots"));
+ if(people)s.after(people);
+ const share=v.querySelector('[data-f="share"]')?.closest(".chips"),leave=v.querySelector('[data-f="leave"]');
+ if(share)v.append(share);if(leave)v.append(leave)};
 render()})();
 </script>
+<script>
+(()=>{let seen;try{seen=localStorage.khamsa_perm}catch(e){}if(seen)return;
+const ar=S.lang=="ar",T=(e,a)=>ar?a:e,items=[];
+if(navigator.geolocation)items.push([T("Location","الموقع"),T("Prayer times and Qibla where you are","مواقيت الصلاة والقبلة في مكانك"),()=>new Promise(ok=>navigator.geolocation.getCurrentPosition(()=>{const b=document.createElement("button");b.dataset.q="here";document.body.append(b);b.click();b.remove();ok(true)},()=>ok(false),{timeout:15000}))]);
+if(window.Notification)items.push([T("Notifications","الإشعارات"),T("Reminders while the app is open","تذكير أثناء فتح التطبيق"),async()=>await Notification.requestPermission()=="granted"]);
+if(window.DeviceOrientationEvent?.requestPermission)items.push([T("Compass","البوصلة"),T("Point to the Qibla","تحديد اتجاه القبلة"),async()=>await DeviceOrientationEvent.requestPermission()=="granted"]);
+if(!items.length)return;
+const d=document.createElement("div");d.id="perm";d.dir=ar?"rtl":"ltr";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+d.innerHTML=`<div><h2>${T("Set up Khamsa","إعداد خمسة")}</h2>${items.map((x,i)=>`<p><b>${x[0]}</b><small>${x[1]}</small><button data-n="${i}">${T("Allow","سماح")}</button></p>`).join("")}<button data-done>${T("Continue","متابعة")}</button></div>`;
+d.onclick=async e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();
+if("done"in b.dataset){try{localStorage.khamsa_perm=1}catch(x){}d.remove();return}
+b.disabled=true;let ok=false;try{ok=await items[b.dataset.n][2]()}catch(x){}b.textContent=ok?"✓":T("Not allowed","لم يُسمح")};
+document.body.append(d)})();
+</script>
+<script>
+(()=>{document.addEventListener("click",e=>{if(!e.target.closest("[data-me]"))return;
+const ar=S.lang=="ar",T=(e,a)=>ar?a:e;let pic=myPic(),av=S.av;
+const d=document.createElement("div");d.id="perm";d.dir=ar?"rtl":"ltr";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+d.innerHTML=`<div class="prof"><h2>${T("Profile","ملفي")}</h2><div data-pv></div><label>${T("Photo (your family can see it)","الصورة (تراها عائلتك)")}<input type="file" accept="image/*"></label><button data-rm>${T("Remove photo","إزالة الصورة")}</button><label>${T("Name","الاسم")}<input data-nm maxlength="30"></label><div class="cats">${AV.map((v,i)=>`<button data-c="${i}" aria-label="${T("Color","لون")} ${i+1}">${face(v,S.name)}</button>`).join("")}</div><button data-ok>${T("Save","حفظ")}</button><button data-no>${T("Cancel","إلغاء")}</button></div>`;
+const nm=d.querySelector("[data-nm]"),show=()=>d.querySelector("[data-pv]").innerHTML=pface(av,nm.value,pic);
+nm.value=S.name||"";show();nm.oninput=show;
+d.querySelector("[type=file]").onchange=async e=>{try{const im=await createImageBitmap(e.target.files[0]),c=document.createElement("canvas"),m=Math.min(im.width,im.height);c.width=c.height=56;c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,56,56);pic=c.toDataURL("image/jpeg",.7);show()}catch(x){toast(T("Couldn’t read that photo","تعذّرت قراءة الصورة"))}};
+d.onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();
+if("rm"in b.dataset){pic="";show()}else if("c"in b.dataset){av=AV[b.dataset.c];show()}else if("no"in b.dataset)d.remove();
+else if("ok"in b.dataset){S.name=nm.value.trim();S.av=av;try{pic?localStorage.khamsa_pic=pic:localStorage.removeItem("khamsa_pic")}catch(x){toast(T("Couldn’t save the photo","تعذّر حفظ الصورة"))}d.remove();save();render()}};
+document.body.append(d)});render()})();
+</script>
+<style>
+header{display:grid;grid-template-columns:1fr auto;align-items:start;direction:ltr;padding-right:0}
+header h1,header small{grid-column:1;text-align:left}
+.top{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:8px}
+.top #gear{position:static}
+.fl{padding:10px 12px;border-radius:99px;background:var(--raise);font-weight:600}
+#me{width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center}
+img.av{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle}
+#me .av,.ring .m img.av{width:42px;height:42px}
+.prof{display:grid;gap:12px;text-align:center}
+.prof [data-pv] .av{width:88px;height:88px;font-size:2rem;display:inline-grid}
+.prof input{width:100%}.prof .cats{justify-content:center}
+.demo{text-align:center}.demo>div{display:flex;justify-content:space-between}.demo span{display:grid;justify-items:center;gap:4px}.demo .av{width:48px;height:48px}
+</style>
+<style>
+#perm{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;overflow:auto;background:#0009;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#perm>div{width:100%;max-width:24rem;padding:20px;border-radius:28px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+#perm p{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px}
+#perm small{grid-column:1;color:var(--soft)}
+#perm p button{grid-column:2;grid-row:1/3}
+#perm [data-done]{width:100%;background:#f2c46d;color:#1d1606;border:0}
+</style>
 <style>
 /* Menus and buttons: floating pill bar, chunky gold actions, soft glass */
 :root{--g1:#ffdf8e;--g2:#efb84a;--gink:#3a2604;--gedge:#a9691c;--glass:color-mix(in srgb,var(--card) 82%,transparent)}
@@ -674,4 +731,13 @@ nav button.on{background:linear-gradient(180deg,#ffffff40,#ffffff14);border-colo
 header{position:relative;padding-right:60px;min-height:48px}
 #gear{position:absolute;right:0;top:0;width:48px;height:48px;padding:0;border-radius:50%;background:var(--raise);font-size:1.4rem}
 .quick{grid-column:1/-1;display:flex;gap:12px;margin:0 0 12px}.quick button{flex:1}
+</style>
+<style>
+.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center}
+.mg span{display:flex;align-items:flex-end;height:110px;margin:4px 0;border-radius:99px;background:var(--raise);overflow:hidden}
+.mg i{display:block;width:100%;border-radius:99px;background:linear-gradient(180deg,#ffdf8e,#efb84a);transform-origin:bottom}
+.mg small{font-size:.65rem;color:var(--soft)}
+#v.enter .mg i{animation:mg .7s cubic-bezier(.3,1.4,.5,1) backwards}
+@keyframes mg{from{transform:scaleY(0)}}
+@media (prefers-reduced-motion:reduce){#v.enter .mg i{animation:none}}
 </style>
