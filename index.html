@@ -155,6 +155,8 @@ if(!/^\d{1,3}:\d{1,3}$/.test(S.lastRead||""))delete S.lastRead;
 if(!S.lm){S.mode="light";S.lm=1}}
 try{const raw=localStorage.khamsa;if(raw)try{load_(JSON.parse(raw))}catch(e){localStorage.khamsa_corrupt=raw}}catch(e){}
 const $=i=>document.getElementById(i),R=Math.PI/180,sin=x=>Math.sin(x*R),cos=x=>Math.cos(x*R);
+const goTab=p=>{const b=document.createElement("button");b.dataset.a="tab";b.dataset.i=[0,6,1,2,4,3][p];document.body.append(b);b.click();b.remove()};
+const PIC=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{1,4000}$/,myPic=()=>{try{const p=localStorage.khamsa_pic||"";return PIC.test(p)?p:""}catch(e){return""}},pface=(v,n,p)=>PIC.test(p||"")?`<img class="av" src="${p}" alt="">`:face(v,n);
 const esc=s=>s.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 const key=(a=0)=>new Intl.DateTimeFormat("en-CA",{timeZone:C[S.city][2]}).format(Date.now()-a*864e5);
 const day=k=>S.log[k]||{p:{},h:{},n:0};
@@ -333,8 +335,6 @@ if(m)root.dataset.theme=m;else delete root.dataset.theme;
 document.body.dataset.look=S.look;
 const city=c=>ar?C[c][5]:c;
 $("hd").innerHTML=`<h1>${ar?"خمسة":"Khamsa"}</h1><small>${new Intl.DateTimeFormat((ar?"ar-JO":"en-GB")+"-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric",timeZone:C[S.city][2]}).format()}<br>${city(S.city)}</small><div class="top"><span class="fl">🔥 ${fstreak()}</span><button id="me" data-me aria-label="${ar?"ملفي":"Profile"}">${pface(S.av,S.name,myPic())}</button><button id="gear" data-a="tab" data-i="5" aria-label="${ar?"الإعدادات":"Settings"}">⚙️</button></div>`;
-const goTab=p=>{const b=document.createElement("button");b.dataset.a="tab";b.dataset.i=[0,6,1,2,4,3][p];document.body.append(b);b.click();b.remove()};
-const PIC=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{1,4000}$/,myPic=()=>{try{const p=localStorage.khamsa_pic||"";return PIC.test(p)?p:""}catch(e){return""}},pface=(v,n,p)=>PIC.test(p||"")?`<img class="av" src="${p}" alt="">`:face(v,n);
 const icons=["M20 14A8 8 0 1110 4a7 7 0 0010 10z","M12 4h0M18 7h0M20 13h0M16 19h0M8 19h0M4 13h0M6 7h0","M5 20v-6M12 20V5M19 20v-9","M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"];
 icons.push("M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-4 3-6 6-6s6 2 6 6M17 11a2 2 0 100-5M18 14c2 1 3 3 3 6","M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2","M12 6c-2-2-5-2-9-1v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1zM12 6v14","M5 4h14v16H5zM8 12l3 3 5-6");
 $("nav").innerHTML=[2,0,4].map(i=>[i,[t[0],t[1],t[2],t[18],ar?"العائلة":"Family",ar?"الإعدادات":"Settings",ar?"القرآن":"Qur’an",ar?"صلاتي":"Tracker"][i]]).map(([i,n])=>`<button data-a="tab" style="--c:${["#10b981","#8b5cf6","#f59e0b","#0ea5e9","#ec4899","#64748b","#047857","#16a34a"][i]}" data-i="${i}" class="${i==tab||i==0&&(tab==1||tab==6)?"on":""}"><svg viewBox="0 0 24 24"><path d="${icons[i]}"/></svg>${n}</button>`).join("");
@@ -704,7 +704,7 @@ show();document.body.append(d)})();
 @media (prefers-reduced-motion:reduce){#intro .slide{animation:none}}
 </style>
 <style>
-header{display:grid;grid-template-columns:1fr auto;align-items:start;direction:ltr;padding-right:0}
+header{display:grid;grid-template-columns:1fr auto;align-items:start;direction:ltr;padding-right:0!important}
 header h1,header small{grid-column:1;text-align:left}
 .top{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:8px}
 .top #gear{position:static}
