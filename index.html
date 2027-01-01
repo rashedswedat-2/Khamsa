@@ -362,7 +362,7 @@ if(tab==3)h=more(h,ar,d);
 if(tab==0)h=ramadan(ar)+h+extras(ar);
 root.style.setProperty("--qf",S.qf+"rem");
 root.style.fontSize=document.body.style.fontSize=S.size+"px";
-if(tab==5)h=`<button data-a="tab" data-i="3">${ar?"المزيد":"More"}</button>`+settings(ar)+`<div class="list"><div class="row"><button data-q="here">${ar?"استخدم موقعي":"Use my location"}</button></div><div class="row" style="justify-content:space-between"><span>${ar?"تذكير قبل الصلاة (دقائق)":"Remind before prayer (minutes)"}</span><select id="rem">${[0,5,10,15,30].map(n=>`<option value="${n}" ${n==S.rem?"selected":""}>${n||(ar?"إيقاف":"Off")}</option>`).join("")}</select></div>${S.rem?[3,4,5,6,7].map((n,i)=>`<div class="row"><span>${L[S.lang][n]}</span><button data-a="rp" data-i="${i}" class="sw${S.rp[i]?" on":""}" role="switch" aria-checked="${S.rp[i]}" aria-label="${L[S.lang][n]}"></button></div>`).join(""):""}<p><small>${ar?"التذكير يعمل فقط والصفحة مفتوحة، وقد يؤخره المتصفح في الخلفية. لا يوجد أذان والصفحة مغلقة. ":"Reminders work only while this page is open, and the browser may delay them in the background. There is no adhan when it’s closed. "}${/iP(hone|ad)/.test(navigator.userAgent)?(ar?"على آيفون يظهر التذكير داخل الصفحة فقط.":"On iPhone, reminders show only inside the page."):!window.Notification?(ar?"متصفحك لا يدعم الإشعارات.":"This browser has no notifications."):Notification.permission=="denied"?(ar?"الإشعارات محظورة من المتصفح.":"Notifications are blocked in the browser."):""}</small></p>${window.Notification?.permission=="default"?`<div class="row"><button data-q="notify">${ar?"فعّل الإشعارات":"Allow notifications"}</button></div>`:""}</div>`;
+if(tab==5)h=`<button data-a="tab" data-i="3">${ar?"المزيد":"More"}</button>`+settings(ar)+`<div class="list"><div class="row"><button data-q="here">${ar?"استخدم موقعي":"Use my location"}</button></div><div class="row" style="justify-content:space-between"><span>${ar?"تذكير قبل الصلاة (دقائق)":"Remind before prayer (minutes)"}</span><select id="rem">${[0,5,10,15,30].map(n=>`<option value="${n}" ${n==S.rem?"selected":""}>${n||(ar?"إيقاف":"Off")}</option>`).join("")}</select></div>${S.rem?[3,4,5,6,7].map((n,i)=>`<div class="row"><span>${L[S.lang][n]}</span><button data-a="rp" data-i="${i}" class="sw${S.rp[i]?" on":""}" role="switch" aria-checked="${S.rp[i]}" aria-label="${L[S.lang][n]}"></button></div>`).join(""):""}<p><small>${ar?"التذكير يعمل فقط والصفحة مفتوحة، وقد يؤخره المتصفح في الخلفية. لا يوجد أذان والصفحة مغلقة. ":"Reminders work only while this page is open, and the browser may delay them in the background. There is no adhan when it’s closed. "}${/iP(hone|ad)/.test(navigator.userAgent)?(ar?"تصل الإشعارات والتطبيق مفتوح. على آيفون أضِفه إلى الشاشة الرئيسية.":"Notifications arrive while the app is open. On iPhone, add it to the Home Screen."):!window.Notification?(ar?"متصفحك لا يدعم الإشعارات.":"This browser has no notifications."):Notification.permission=="denied"?(ar?"الإشعارات محظورة من المتصفح.":"Notifications are blocked in the browser."):""}</small></p>${window.Notification?.permission=="default"?`<div class="row"><button data-q="notify">${ar?"فعّل الإشعارات":"Allow notifications"}</button></div>`:""}</div>`;
 if(tab==6)h=quran(ar);
 if(tab==0)h=`<div class="quick">${[[6,ar?"القرآن":"Qur’an"],[1,t[1]]].map(([i,n])=>`<button data-a="tab" data-i="${i}">${n}</button>`).join("")}</div>`+h;
 
@@ -492,7 +492,7 @@ document.addEventListener("change",e=>{
 if(e.target.id=="rec"){S.rec=e.target.value?e.target.value.split("|"):null;$("au").pause();save()}
 if(e.target.id=="rem"){S.rem=+e.target.value;if(S.rem)window.Notification?.requestPermission()?.then(render,()=>{});save()}});
 function toast(t){const el=$("al");el.textContent=t;el.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>el.style.display="none",15000)}
-function alarm_(t){toast(t);try{if(window.Notification?.permission=="granted")new Notification(t)}catch(e){}}
+function alarm_(t){toast(t);if(window.Notification?.permission!="granted")return;const o={icon:"icon-192.png",badge:"icon-192.png"},plain=()=>{try{new Notification(t,o)}catch(e){}};navigator.serviceWorker?.getRegistration().then(r=>r?r.showNotification(t,o):plain()).catch(plain)}
 function remind(){if(!S.rem)return;const {t:T,now}=times();T.slice(0,5).forEach((v,i)=>{const m=(v-now)*60,id=key()+i;if(S.rp[i]&&m>0&&m<=S.rem&&warned!=id){warned=id;alarm_(`${L[S.lang][3+i]}: ${Math.ceil(m)} ${S.lang=="ar"?"دقيقة":"min"}`)}})}
 function journey(ar,d){
 const x=(e,a)=>ar?a:e;
@@ -693,6 +693,32 @@ const show=()=>{d.innerHTML=`<button data-skip>${T("Skip","تخطّي")}</button
 d.onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();if("skip"in b.dataset||i==P.length-1)return done();i++;show()};
 show();document.body.append(d)})();
 </script>
+<script>
+(()=>{const once=id=>{try{const d=key(),o=JSON.parse(localStorage.khamsa_sent||"{}"),l=o.d==d?o.l:[];if(l.includes(id))return false;l.push(id);localStorage.khamsa_sent=JSON.stringify({d,l})}catch(e){}return true};
+const check=()=>{const ar=S.lang=="ar",{t,now}=times();
+t.slice(0,5).forEach((v,i)=>{const m=(now-v)*60;if(m>=0&&m<10&&once("p"+i))alarm_(ar?`حان الآن وقت صلاة ${L.ar[3+i]}`:`It’s time for ${L.en[3+i]}`)});
+fam.forEach(f=>{if(f.id!=me&&f.poke?.[me]==key()&&once("k"+f.id))alarm_(ar?`${f.name} يذكّرك بالصلاة 🤲`:`${f.name} reminds you to pray 🤲`)})};
+setInterval(check,5000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});check()})();
+</script>
+<script>
+(()=>{let open=false;const base=render;
+render=(...a)=>{base(...a);if(tab)return;const v=$("v"),kids=[...v.children],ar=S.lang=="ar";
+const hero=v.querySelector(":scope>.hero"),cards=kids.filter(e=>e.matches(".pcard")),quick=v.querySelector(":scope>.quick");
+if(!hero||!cards.length)return;
+const xs=kids.filter(e=>e.matches("section.x")),[pray,streak,...others]=xs,graph=v.querySelector(".mg")?.closest(".list");
+const old=cards[cards.length-1].nextElementSibling;if(graph&&old!=graph&&old?.matches(".list"))old.remove();
+const more=document.createElement("details");more.className="more";more.open=open;more.ontoggle=()=>open=more.open;
+more.innerHTML=`<summary>${ar?"المزيد":"More"}</summary>`;
+more.append(...[...v.children].filter(e=>![hero,pray,streak,quick,...cards].includes(e)));
+v.append(...[hero,pray,...cards,quick,streak,more].filter(Boolean))};
+render()})();
+</script>
+<style>
+.hero svg{display:none}.hero{padding-block:16px}
+.pcard{min-height:64px;font-size:1.1rem}
+.more{grid-column:1/-1}.more>summary{cursor:pointer;list-style:none;text-align:center;padding:16px;margin:8px 0;border-radius:18px;background:var(--raise);font-weight:600}
+.more>summary::after{content:" ▾"}.more[open]>summary::after{content:" ▴"}
+</style>
 <style>
 #intro{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;gap:20px;padding:calc(16px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto;text-align:center;color:#f7f1e3;background:radial-gradient(120% 60% at 50% 0,#1d2a5e,#0f1533 70%)}
 #intro [data-skip]{align-self:flex-end;background:transparent;border:0;color:#aab1d0}
